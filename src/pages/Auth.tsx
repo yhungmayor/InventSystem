@@ -6,7 +6,6 @@ import { loginSchema, signupSchema, forgotPasswordSchema } from '@/lib/validatio
 import type { LoginFormValues } from '@/lib/validations'
 import { authService } from '@/services/authService'
 import { userManagementService } from '@/services/userManagementService'
-import { supabase } from '@/lib/supabase'
 import { LoadingSpinner } from '@/components/common/LoadingSpinner'
 import toast from 'react-hot-toast'
 

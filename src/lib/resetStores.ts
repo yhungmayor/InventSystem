@@ -1,6 +1,5 @@
 import { useAuthStore } from '@/stores/authStore'
 import { useUIStore } from '@/stores/uiStore'
-import { useDashboardStore } from '@/stores/dashboardStore'
 import { useProductStore } from '@/stores/productStore'
 import { useInventoryStore } from '@/stores/inventoryStore'
 import { useSalesStore } from '@/stores/salesStore'
@@ -17,7 +16,6 @@ import { useSalesStore } from '@/stores/salesStore'
 export function resetAllStores() {
   useAuthStore.getState().reset()
   useUIStore.getState().reset()
-  useDashboardStore.getState().reset()
   useProductStore.getState().reset()
   useInventoryStore.getState().reset()
   useSalesStore.getState().reset()

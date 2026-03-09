@@ -29,10 +29,9 @@ describe('useInventoryStore', () => {
   })
 
   it('starts with empty state', () => {
-    const { stockLevels, warehouses, isLoading } = useInventoryStore.getState()
-    expect(stockLevels).toEqual([])
+    const { warehouses, stockFilters } = useInventoryStore.getState()
     expect(warehouses).toEqual([])
-    expect(isLoading).toBe(false)
+    expect(stockFilters.page).toBe(0)
   })
 
   it('fetchWarehouses populates warehouses', async () => {

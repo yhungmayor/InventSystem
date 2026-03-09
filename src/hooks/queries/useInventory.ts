@@ -3,6 +3,7 @@ import { queryKeys } from '@/lib/queryKeys'
 import { inventoryService } from '@/services/inventoryService'
 import { useAuthStore } from '@/stores/authStore'
 import type { AdjustStockFormData, TransferStockFormData, ReceiveBatchFormData } from '@/lib/validations'
+import type { StockMovementType } from '@/types'
 
 // ── Stock Levels ─────────────────────────────────────────────────────────────
 
@@ -88,7 +89,7 @@ export function useStockMovements(filters: MovementFilters = {}) {
     queryFn: () =>
       inventoryService.getMovements({
         warehouseId: filters.warehouseId ?? undefined,
-        type: filters.type ?? undefined,
+        type: (filters.type ?? undefined) as StockMovementType | undefined,
         dateFrom: filters.dateFrom ?? undefined,
         dateTo: filters.dateTo ?? undefined,
         page: filters.page,

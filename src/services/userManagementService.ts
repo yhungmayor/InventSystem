@@ -125,7 +125,7 @@ export const userManagementService = {
    */
   async inviteUser(
     email: string,
-    fullName: string,
+    _fullName: string,
     roleId: string
   ): Promise<{ inviteUrl: string }> {
     const state = useAuthStore.getState()
@@ -133,7 +133,7 @@ export const userManagementService = {
     const userId = state.profile?.id
     if (!tenantId || !userId) throw new Error('Not authenticated')
 
-    const { data, error } = await supabase
+    const { data, error } = await (supabase as any)
       .from('tenant_invites')
       .insert({
         tenant_id:  tenantId,
@@ -166,7 +166,7 @@ export const userManagementService = {
    * Look up an invite by token. Returns null if not found, already used, or expired.
    */
   async getInviteByToken(token: string): Promise<{ email: string; tenantName?: string } | null> {
-    const { data, error } = await supabase
+    const { data, error } = await (supabase as any)
       .from('tenant_invites')
       .select('email, accepted_at, expires_at, tenants(name)')
       .eq('token', token)
@@ -189,7 +189,7 @@ export const userManagementService = {
     const tenantId = useAuthStore.getState().profile?.tenant_id
     if (!tenantId) throw new Error('No tenant found')
 
-    const { data, error } = await supabase
+    const { data, error } = await (supabase as any)
       .from('tenant_invites')
       .select('id, email, roles(name), created_at, expires_at')
       .eq('tenant_id', tenantId)
@@ -211,7 +211,7 @@ export const userManagementService = {
    * Revoke (delete) a pending invite by ID.
    */
   async revokeInvite(inviteId: string): Promise<void> {
-    const { error } = await supabase
+    const { error } = await (supabase as any)
       .from('tenant_invites')
       .delete()
       .eq('id', inviteId)
@@ -222,7 +222,7 @@ export const userManagementService = {
    * Get warehouse IDs assigned to a profile.
    */
   async getUserWarehouseIds(profileId: string): Promise<string[]> {
-    const { data, error } = await supabase
+    const { data, error } = await (supabase as any)
       .from('profile_warehouses')
       .select('warehouse_id')
       .eq('profile_id', profileId)
@@ -238,7 +238,7 @@ export const userManagementService = {
     const tenantId = useAuthStore.getState().profile?.tenant_id
     if (!tenantId) throw new Error('No tenant found')
 
-    const { error: delErr } = await supabase
+    const { error: delErr } = await (supabase as any)
       .from('profile_warehouses')
       .delete()
       .eq('profile_id', profileId)
@@ -250,7 +250,7 @@ export const userManagementService = {
         warehouse_id: wid,
         tenant_id:    tenantId,
       }))
-      const { error: insErr } = await supabase
+      const { error: insErr } = await (supabase as any)
         .from('profile_warehouses')
         .insert(rows)
       if (insErr) throw new Error(insErr.message)
