@@ -1,0 +1,93 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Manrope:wght@200..800&family=Roboto:wght@300;400;500;700&family=JetBrains+Mono:wght@100..800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --color-surface: #F3F4F6;
+  --color-surface-hover: #E5E7EB;
+  --color-structural: #111111;
+  --color-structural-light: #4B5563;
+  --color-accent-orange: #FF5500;
+  --color-accent-yellow: #FFD700;
+  
+  --color-bg-mesh: rgba(17, 17, 17, 0.08); /* Darker grid lines for blueprint */
+}
+
+@layer base {
+  :root {
+    --background: #FFFFFF;
+    --foreground: #111111;
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Strict blueprint / perforated paper grid */
+    background-image: 
+      linear-gradient(to right, var(--color-bg-mesh) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--color-bg-mesh) 1px, transparent 1px);
+    background-size: 32px 32px;
+    margin: 0;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+}
+
+@layer utilities {
+  .industrial-border {
+    @apply border-2 border-structural;
+  }
+  
+  .industrial-border-t {
+    @apply border-t-2 border-structural;
+  }
+
+  .industrial-border-b {
+    @apply border-b-2 border-structural;
+  }
+
+  /* Solid, heavy blocks rather than floating panels */
+  .industrial-panel {
+    @apply bg-white border-2 border-structural;
+  }
+  
+  /* Buttons feel like heavy, stamped metal or plastic switches */
+  .industrial-button {
+    @apply inline-flex items-center justify-center bg-structural text-white font-heading font-black uppercase tracking-widest px-8 py-4 border-2 border-structural hover:bg-surface hover:text-structural transition-colors duration-150 active:bg-structural active:text-white;
+  }
+  
+  .industrial-button-orange {
+    @apply inline-flex items-center justify-center bg-accent-orange text-white font-heading font-black uppercase tracking-widest px-8 py-4 border-2 border-structural shadow-[4px_4px_0px_#111111] transition-all duration-150 hover:-translate-y-0.5 hover:-translate-x-0.5 hover:shadow-[6px_6px_0px_#111111] active:translate-y-1 active:translate-x-1 active:shadow-none;
+  }
+
+  /* Barcode mimicking utility */
+  .bg-barcode {
+    background-image: repeating-linear-gradient(
+      to right,
+      #111,
+      #111 2px,
+      transparent 2px,
+      transparent 4px,
+      #111 4px,
+      #111 5px,
+      transparent 5px,
+      transparent 8px
+    );
+  }
+}
