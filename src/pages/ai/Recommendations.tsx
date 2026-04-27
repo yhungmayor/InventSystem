@@ -3,6 +3,15 @@ import { Lightbulb, Star, ChevronDown, ChevronUp, Info } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { aiService, type RecommendationCacheEntry } from '@/services/aiService'
 import { formatDate } from '@/lib/utils'
+import aiCatalog from '@/data/aiCatalog.json'
+
+// Built once at module load. O(1) lookups for code → description.
+const CATALOG_NAMES = new Map<string, string>(
+  (aiCatalog as { code: string; description: string | null }[])
+    .filter(e => e.description)
+    .map(e => [e.code, e.description as string])
+)
+const nameFor = (code: string): string | null => CATALOG_NAMES.get(code) ?? null
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -80,8 +89,13 @@ function CFColumn({ recs, strongCodes }: { recs: CFRec[]; strongCodes: Set<strin
       <div className="divide-y divide-gray-100">
         {recs.map(r => (
           <div key={r.product} className="px-4 py-3 flex items-center justify-between gap-2">
-            <div className="space-y-1">
-              <p className="font-mono text-sm font-bold">{r.product}</p>
+            <div className="space-y-1 min-w-0 flex-1">
+              <p className="font-mono text-sm">
+                <span className="font-bold">{r.product}</span>
+                {nameFor(r.product) && (
+                  <span className="text-gray-600"> — {nameFor(r.product)}</span>
+                )}
+              </p>
               <p className="font-mono text-[10px] text-gray-500 flex items-center flex-wrap gap-x-2">
                 <span className="flex items-center">
                   Similarity: {(r.similarity_score * 100).toFixed(1)}%
@@ -114,8 +128,13 @@ function RulesColumn({ recs, strongCodes }: { recs: RulesRec[]; strongCodes: Set
       <div className="divide-y divide-gray-100">
         {recs.map(r => (
           <div key={r.recommended_product} className="px-4 py-3 flex items-center justify-between gap-2">
-            <div className="space-y-1">
-              <p className="font-mono text-sm font-bold">{r.recommended_product}</p>
+            <div className="space-y-1 min-w-0 flex-1">
+              <p className="font-mono text-sm">
+                <span className="font-bold">{r.recommended_product}</span>
+                {nameFor(r.recommended_product) && (
+                  <span className="text-gray-600"> — {nameFor(r.recommended_product)}</span>
+                )}
+              </p>
               <p className="font-mono text-[10px] text-gray-500 flex items-center flex-wrap gap-x-2">
                 <span className="flex items-center">
                   Confidence: {r.confidence_pct.toFixed(1)}%
@@ -155,7 +174,7 @@ export function Recommendations() {
   const [historyOpen, setHistoryOpen]     = useState(false)
 
   useEffect(() => {
-    aiService.getProductsWithAICode().then(rows => setProducts(rows as Product[])).catch(() => toast.error('Failed to load products'))
+    aiService.getProductsInAICatalog().then(rows => setProducts(rows as Product[])).catch(() => toast.error('Failed to load products'))
     aiService.getRecommendationHistory().then(rows => setHistory(rows)).catch(() => {})
   }, [])
 
@@ -199,8 +218,16 @@ export function Recommendations() {
         <div className="flex gap-4 items-end flex-wrap">
           {/* Product selector */}
           <div>
-            <label className="block font-mono text-xs uppercase tracking-widest text-gray-500 mb-1" htmlFor="rec-product-select">
+            <label className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-gray-500 mb-1" htmlFor="rec-product-select">
               Product
+              <span className="relative group inline-flex items-center">
+                <span className="w-3.5 h-3.5 rounded-full border border-gray-400 text-gray-400 text-[9px] font-bold flex items-center justify-center cursor-help leading-none select-none">
+                  ?
+                </span>
+                <span className="absolute left-5 top-1/2 -translate-y-1/2 w-72 bg-[#111] text-white text-[10px] font-mono leading-relaxed px-3 py-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 whitespace-normal shadow-lg normal-case tracking-normal">
+                  Only products mapped to one of the AI model's 3,664 trained catalog codes appear here, so every recommendation is based on real purchase data — not a guess. <b>If a product isn't in this list,</b> it has no catalog match. Edit the product and use "AI Catalog Match" to pick a trained item that fits, then it will appear here. Sales Forecast and Risk Detection still work for every product without this step.
+                </span>
+              </span>
             </label>
             <select
               id="rec-product-select"

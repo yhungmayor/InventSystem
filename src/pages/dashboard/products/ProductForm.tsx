@@ -8,6 +8,8 @@ import { SelectField } from '@/components/common/SelectField'
 import { LoadingSpinner } from '@/components/common/LoadingSpinner'
 import { VariantManager } from './components/VariantManager'
 import { CategoryCreateModal } from './components/CategoryCreateModal'
+import { AICatalogPicker } from '@/components/products/AICatalogPicker'
+import aiCatalog from '@/data/aiCatalog.json'
 import { productService, variantAttributeService } from '@/services/productService'
 import { categoryService, flattenCategoryTree, buildCategoryTree } from '@/services/categoryService'
 import { productFormSchema } from '@/lib/validations'
@@ -325,14 +327,47 @@ export default function ProductForm() {
               />
             </div>
 
-            <div>
-              <FormField
-                label="AI Product Code"
-                value={aiCode}
-                onChange={(e) => { setAiCode(e.target.value); setIsDirty(true) }}
-                placeholder="Optional — links to AI features"
-                error={errors['ai_product_code']}
+            <div className="md:col-span-2">
+              <div className="flex items-center gap-1.5 mb-1.5">
+                <label className="text-xs font-mono font-semibold text-gray-600 uppercase">
+                  AI Catalog Match (optional)
+                </label>
+                <span className="relative group inline-flex items-center">
+                  <span className="w-3.5 h-3.5 rounded-full border border-gray-400 text-gray-400 text-[9px] font-bold flex items-center justify-center cursor-help leading-none select-none">
+                    ?
+                  </span>
+                  <span className="absolute left-5 top-1/2 -translate-y-1/2 w-72 bg-[#111] text-white text-[10px] font-mono leading-relaxed px-3 py-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 whitespace-normal shadow-lg">
+                    Pick an entry from the AI model's training catalog (3,664 items) so this product appears in the <b>Recommendations</b> module. Sales Forecast and Risk Detection work for every product whether or not you pick a match — but Recommendations only returns real results for products mapped to a known catalog code. If your product doesn't match any catalog item, leave this blank; the AI code will be auto-generated from your SKU and Recommendations will simply skip this product.
+                  </span>
+                </span>
+              </div>
+              <AICatalogPicker
+                value={aiCatalog.find(c => c.code === aiCode) ? aiCode : ''}
+                onChange={(code) => { setAiCode(code); setIsDirty(true) }}
               />
+              <div className="mt-2">
+                <label className="block text-[10px] font-mono font-semibold text-gray-500 mb-1 uppercase tracking-wider">
+                  Or enter manually
+                </label>
+                <FormField
+                  label=""
+                  value={aiCode}
+                  onChange={(e) => { setAiCode(e.target.value); setIsDirty(true) }}
+                  placeholder="Leave blank to auto-generate from SKU"
+                  error={errors['ai_product_code']}
+                />
+                {aiCode && (
+                  <p className={`mt-1 font-mono text-[10px] font-bold uppercase ${
+                    aiCatalog.some(c => c.code === aiCode)
+                      ? 'text-green-600'
+                      : 'text-gray-500'
+                  }`}>
+                    {aiCatalog.some(c => c.code === aiCode)
+                      ? '● In AI catalog — Recommendations enabled'
+                      : '○ Not in catalog — Forecast/Risk only, Recommendations skipped'}
+                  </p>
+                )}
+              </div>
             </div>
 
             <div>

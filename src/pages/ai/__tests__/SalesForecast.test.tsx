@@ -52,7 +52,7 @@ describe('SalesForecast', () => {
 
   it('renders page title', () => {
     render(<MemoryRouter><SalesForecast /></MemoryRouter>)
-    expect(screen.getByText(/sales forecast/i)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /sales forecast/i })).toBeInTheDocument()
   })
 
   it('loads products with AI codes on mount', async () => {

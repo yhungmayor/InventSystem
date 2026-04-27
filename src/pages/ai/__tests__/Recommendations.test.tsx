@@ -12,7 +12,7 @@ vi.mock('@/stores/authStore', () => ({
 
 vi.mock('@/services/aiService', () => ({
   aiService: {
-    getProductsWithAICode: vi.fn().mockResolvedValue([
+    getProductsInAICatalog: vi.fn().mockResolvedValue([
       { id: 'p1', name: 'Widget A', aiProductCode: '85123A' },
       { id: 'p2', name: 'Widget B', aiProductCode: '22423'  },
     ]),

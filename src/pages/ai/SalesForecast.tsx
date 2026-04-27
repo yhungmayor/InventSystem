@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { TrendingUp, RefreshCw, Play, ChevronDown, ChevronUp } from 'lucide-react'
+import { TrendingUp, RefreshCw, Play, ChevronDown, ChevronUp, Database } from 'lucide-react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts'
 import toast from 'react-hot-toast'
 import { aiService, type AIProduct, type LagRollValues, type ForecastResult, type ForecastCacheEntry } from '@/services/aiService'
@@ -76,6 +76,31 @@ export function SalesForecast() {
   const [historyLoading, setHistoryLoading] = useState(false)
   const [showPredictions, setShowPredictions] = useState(false)
   const [variantId, setVariantId]       = useState<string | null>(null)
+  const [seeding, setSeeding]           = useState(false)
+
+  const handleSeedDemoData = async () => {
+    if (seeding) return
+    if (!window.confirm(
+      'Insert sample demo data?\n\nThis creates one demo product ("Demo: White Hanging Heart T-Light Holder") with 30 days of sales history and 15 sales records, all linked to the AI catalog.\n\nAfter inserting, the product will appear in Sales Forecast, Risk Detection, and Recommendations dropdowns. Safe to click multiple times — it refreshes the snapshots without creating duplicates.'
+    )) return
+
+    setSeeding(true)
+    try {
+      const res = await aiService.seedDemoData()
+      if (!res.success) {
+        toast.error(res.error || 'Demo seed failed')
+        return
+      }
+      toast.success(`Demo data ready! "${res.product_name}" added with ${res.snapshots_seeded} days of snapshots${res.sales_seeded ? ` and ${res.sales_seeded} sales` : ''}.`)
+      // Refresh products list so the new demo product appears
+      const prods = await aiService.getProductsWithAICode()
+      setProducts(prods)
+    } catch (err: any) {
+      toast.error(err?.message ?? 'Demo seed failed')
+    } finally {
+      setSeeding(false)
+    }
+  }
 
   // Load products + warehouses on mount
   useEffect(() => {
@@ -149,9 +174,29 @@ export function SalesForecast() {
       </ul>
 
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <TrendingUp size={24} className="text-accent-orange" />
-        <h1 className="font-mono text-2xl font-black uppercase tracking-widest">Sales Forecast</h1>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <TrendingUp size={24} className="text-accent-orange" />
+          <h1 className="font-mono text-2xl font-black uppercase tracking-widest">Sales Forecast</h1>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="relative group inline-flex items-center">
+            <span className="w-3.5 h-3.5 rounded-full border border-gray-400 text-gray-400 text-[9px] font-bold flex items-center justify-center cursor-help leading-none select-none">
+              ?
+            </span>
+            <span className="absolute right-5 top-1/2 -translate-y-1/2 w-72 bg-[#111] text-white text-[10px] font-mono leading-relaxed px-3 py-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 whitespace-normal shadow-lg normal-case tracking-normal">
+              Inserts a sample product mapped to a real AI catalog code, plus 30 days of synthetic sales snapshots and 15 sales records. Lets you instantly demo Sales Forecast, Risk Detection, and Recommendations end-to-end. Idempotent — re-clicking refreshes the 30-day window to today and skips already-created sales.
+            </span>
+          </span>
+          <button
+            onClick={handleSeedDemoData}
+            disabled={seeding}
+            className="flex items-center gap-2 border-2 border-[#111] bg-white font-mono text-xs uppercase px-3 py-1.5 hover:bg-accent-orange hover:text-white disabled:opacity-50"
+          >
+            <Database size={12} />
+            {seeding ? 'Inserting…' : 'Insert Sample Data'}
+          </button>
+        </div>
       </div>
 
       {/* Configuration Panel */}

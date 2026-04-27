@@ -162,6 +162,39 @@ export const aiService = {
     }))
   },
 
+  // Recommendations require a catalog-trained product code. RPC filters products
+  // server-side by membership in ai_known_product_codes (the 3,664 codes the
+  // HuggingFace model was trained on) so the dropdown only contains products
+  // for which the API will return real, accurate recommendations.
+  async getProductsInAICatalog(): Promise<AIProduct[]> {
+    const { tenantId } = getAuth()
+    const { data, error } = await (supabase.rpc as any)('get_products_in_ai_catalog', {
+      p_tenant_id: tenantId,
+    })
+    if (error) throw new Error(error.message)
+    return (data ?? []).map((p: any) => ({
+      id: p.id,
+      name: p.name,
+      aiProductCode: p.ai_product_code as string,
+    }))
+  },
+
+  // Seeds a sample product (mapped to catalog code 85123A) with 30 days of
+  // snapshots and 15 sales for the calling tenant. Idempotent — safe to call
+  // multiple times. Powers an end-to-end demo of all three AI modules.
+  async seedDemoData(): Promise<{
+    success: boolean
+    error?: string
+    product_id?: string
+    product_name?: string
+    snapshots_seeded?: number
+    sales_seeded?: number
+  }> {
+    const { data, error } = await (supabase.rpc as any)('seed_forecast_demo_data')
+    if (error) throw new Error(error.message)
+    return data as any
+  },
+
   async getDefaultVariantId(productId: string): Promise<string | null> {
     const { tenantId } = getAuth()
     const { data } = await supabase
